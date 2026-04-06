@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SamoBite</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+
+<style>
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: #f5f5f5;
+    margin: 0;
+    padding: 0;
+  }
+
+  .container {
+    max-width: 420px;
+    margin: auto;
+    padding: 20px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.5rem;
+  }
+
+  .card {
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    border: 1px solid #eee;
+    cursor: pointer;
+  }
+
+  .card.selected {
+    border: 2px solid #ff7a00;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 20px;
+    background: #ff7a00;
+    color: white;
+    font-weight: 500;
+    margin-top: 10px;
+  }
+
+  .total {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-weight: bold;
+  }
+
+  .success {
+    display: none;
+    background: green;
+    color: white;
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 10px;
+    text-align: center;
+  }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>SamoBite 🥟</h1>
+
+<div class="card" onclick="toggle('premade')" id="premade-card">
+  Premade Beef Samosas — KES 400
+</div>
+
+<div class="card" onclick="toggle('cooked')" id="cooked-card">
+  Cooked Beef (5pcs) — KES 500
+</div>
+
+<div class="total">
+  <span>Total</span>
+  <span id="total">KES 0</span>
+</div>
+
+<button onclick="pay()">Pay with M-Pesa</button>
+
+<div class="success" id="success">
+  Asante sana 🙌 Payment request sent to your phone!
+</div>
+
+</div>
+
+<script>
+let state = {
+  premade: false,
+  cooked: false
+};
+
+function toggle(type) {
+  state[type] = !state[type];
+  document.getElementById(type + '-card').classList.toggle('selected');
+  updateTotal();
+}
+
+function updateTotal() {
+  let total = 0;
+  if (state.premade) total += 400;
+  if (state.cooked) total += 500;
+
+  document.getElementById("total").textContent = "KES " + total;
+}
+
+async function pay() {
+  let total = 0;
+  if (state.premade) total += 400;
+  if (state.cooked) total += 500;
+
+  if (total === 0) {
+    alert("Select something first 🥟");
+    return;
+  }
+
+  try {
+    // 🔥 THIS CONNECTS TO YOUR BACKEND (ADD LATER)
+    await fetch("https://your-backend-url.com/pay", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        phone: "254799638842",
+        amount: total
+      })
+    });
+
+    document.getElementById("success").style.display = "block";
+
+  } catch (err) {
+    // 🔥 FALLBACK (manual pay)
+    alert(
+`Lipa na M-Pesa:
+Number: 254799638842
+Amount: KES ${total}
+
+Then confirm on WhatsApp 🥟`
+    );
+  }
+}
+</script>
+
+</body>
+</html>
